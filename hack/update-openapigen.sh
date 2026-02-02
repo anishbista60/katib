@@ -53,6 +53,16 @@ for VERSION in "${VERSION_LIST[@]}"; do
   go run "${KATIB_ROOT}/hack/swagger/main.go" "${VERSION}-${SWAGGER_VERSION}" "${VERSION}" >"${SWAGGER_CODEGEN_FILE}"
 done
 
+# Generate OpenAPI for v1alpha1 APIs (OptimizationJob)
+echo "Generating OpenAPI specification for v1alpha1 APIs ..."
+go run "${OPENAPI_PKG}/cmd/openapi-gen" \
+  --go-header-file "${KATIB_ROOT}/hack/boilerplate/boilerplate.go.txt" \
+  --output-pkg "${KATIB_PKG}/pkg/apis/controller/optimizationjobs/v1alpha1" \
+  --output-dir "${KATIB_ROOT}/pkg/apis/controller/optimizationjobs/v1alpha1" \
+  --output-file "zz_generated.openapi.go" \
+  --report-filename "${KATIB_ROOT}/hack/violation_exception_v1alpha1.list" \
+  "${KATIB_ROOT}/pkg/apis/controller/optimizationjobs/v1alpha1"
+
 
 # This list needs to cover all of the types used transitively from the Kubeflow Katib APIs.
 # Update this list if Kubeflow Katib depends on new external APIs.

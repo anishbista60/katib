@@ -23,6 +23,8 @@ import (
 	clientset "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned"
 	experimentv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/experiments/v1beta1"
 	fakeexperimentv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/experiments/v1beta1/fake"
+	optimizerv1alpha1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/optimizationjobs/v1alpha1"
+	fakeoptimizerv1alpha1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/optimizationjobs/v1alpha1/fake"
 	suggestionv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/suggestions/v1beta1"
 	fakesuggestionv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/suggestions/v1beta1/fake"
 	trialv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/trials/v1beta1"
@@ -132,6 +134,11 @@ var (
 // ExperimentV1beta1 retrieves the ExperimentV1beta1Client
 func (c *Clientset) ExperimentV1beta1() experimentv1beta1.ExperimentV1beta1Interface {
 	return &fakeexperimentv1beta1.FakeExperimentV1beta1{Fake: &c.Fake}
+}
+
+// OptimizerV1alpha1 retrieves the OptimizerV1alpha1Client
+func (c *Clientset) OptimizerV1alpha1() optimizerv1alpha1.OptimizerV1alpha1Interface {
+	return &fakeoptimizerv1alpha1.FakeOptimizerV1alpha1{Fake: &c.Fake}
 }
 
 // SuggestionV1beta1 retrieves the SuggestionV1beta1Client

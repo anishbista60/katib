@@ -18,6 +18,7 @@ package apis
 
 import (
 	experiments "github.com/kubeflow/katib/pkg/apis/controller/experiments/v1beta1"
+	optimizationjobs "github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1"
 	suggestions "github.com/kubeflow/katib/pkg/apis/controller/suggestions/v1beta1"
 	trials "github.com/kubeflow/katib/pkg/apis/controller/trials/v1beta1"
 )
@@ -28,5 +29,6 @@ func init() {
 		experiments.SchemeBuilder.AddToScheme,
 		trials.SchemeBuilder.AddToScheme,
 		suggestions.SchemeBuilder.AddToScheme,
+		optimizationjobs.SchemeBuilder.AddToScheme,
 	)
 }

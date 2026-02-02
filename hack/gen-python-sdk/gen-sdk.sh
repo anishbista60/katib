@@ -42,5 +42,5 @@ for VERSION in "${KATIB_VERSIONS[@]}"; do
     java -jar "${SWAGGER_CODEGEN_JAR}" generate -i "${SWAGGER_FILE}" -g python -o "${TMP_PATH}" -c "${SWAGGER_CODEGEN_CONF}"
 
     # Run post gen script.
-    python "${POST_GEN_PYTHON_HANDLER}" "${TMP_PATH}" "${SDK_OUTPUT_PATH}/${VERSION}"
+    python3 "${POST_GEN_PYTHON_HANDLER}" "${TMP_PATH}" "${SDK_OUTPUT_PATH}/${VERSION}"
 done

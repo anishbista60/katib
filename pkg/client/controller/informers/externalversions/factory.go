@@ -26,6 +26,7 @@ import (
 	versioned "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned"
 	experiments "github.com/kubeflow/katib/pkg/client/controller/informers/externalversions/experiments"
 	internalinterfaces "github.com/kubeflow/katib/pkg/client/controller/informers/externalversions/internalinterfaces"
+	optimizationjobs "github.com/kubeflow/katib/pkg/client/controller/informers/externalversions/optimizationjobs"
 	suggestions "github.com/kubeflow/katib/pkg/client/controller/informers/externalversions/suggestions"
 	trials "github.com/kubeflow/katib/pkg/client/controller/informers/externalversions/trials"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -257,12 +258,17 @@ type SharedInformerFactory interface {
 	InformerFor(obj runtime.Object, newFunc internalinterfaces.NewInformerFunc) cache.SharedIndexInformer
 
 	Experiment() experiments.Interface
+	Optimizer() optimizationjobs.Interface
 	Suggestion() suggestions.Interface
 	Trial() trials.Interface
 }
 
 func (f *sharedInformerFactory) Experiment() experiments.Interface {
 	return experiments.New(f, f.namespace, f.tweakListOptions)
+}
+
+func (f *sharedInformerFactory) Optimizer() optimizationjobs.Interface {
+	return optimizationjobs.New(f, f.namespace, f.tweakListOptions)
 }
 
 func (f *sharedInformerFactory) Suggestion() suggestions.Interface {

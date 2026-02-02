@@ -23,6 +23,7 @@ import (
 	http "net/http"
 
 	experimentv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/experiments/v1beta1"
+	optimizerv1alpha1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/optimizationjobs/v1alpha1"
 	suggestionv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/suggestions/v1beta1"
 	trialv1beta1 "github.com/kubeflow/katib/pkg/client/controller/clientset/versioned/typed/trials/v1beta1"
 	discovery "k8s.io/client-go/discovery"
@@ -33,6 +34,7 @@ import (
 type Interface interface {
 	Discovery() discovery.DiscoveryInterface
 	ExperimentV1beta1() experimentv1beta1.ExperimentV1beta1Interface
+	OptimizerV1alpha1() optimizerv1alpha1.OptimizerV1alpha1Interface
 	SuggestionV1beta1() suggestionv1beta1.SuggestionV1beta1Interface
 	TrialV1beta1() trialv1beta1.TrialV1beta1Interface
 }
@@ -41,6 +43,7 @@ type Interface interface {
 type Clientset struct {
 	*discovery.DiscoveryClient
 	experimentV1beta1 *experimentv1beta1.ExperimentV1beta1Client
+	optimizerV1alpha1 *optimizerv1alpha1.OptimizerV1alpha1Client
 	suggestionV1beta1 *suggestionv1beta1.SuggestionV1beta1Client
 	trialV1beta1      *trialv1beta1.TrialV1beta1Client
 }
@@ -48,6 +51,11 @@ type Clientset struct {
 // ExperimentV1beta1 retrieves the ExperimentV1beta1Client
 func (c *Clientset) ExperimentV1beta1() experimentv1beta1.ExperimentV1beta1Interface {
 	return c.experimentV1beta1
+}
+
+// OptimizerV1alpha1 retrieves the OptimizerV1alpha1Client
+func (c *Clientset) OptimizerV1alpha1() optimizerv1alpha1.OptimizerV1alpha1Interface {
+	return c.optimizerV1alpha1
 }
 
 // SuggestionV1beta1 retrieves the SuggestionV1beta1Client
@@ -108,6 +116,10 @@ func NewForConfigAndClient(c *rest.Config, httpClient *http.Client) (*Clientset,
 	if err != nil {
 		return nil, err
 	}
+	cs.optimizerV1alpha1, err = optimizerv1alpha1.NewForConfigAndClient(&configShallowCopy, httpClient)
+	if err != nil {
+		return nil, err
+	}
 	cs.suggestionV1beta1, err = suggestionv1beta1.NewForConfigAndClient(&configShallowCopy, httpClient)
 	if err != nil {
 		return nil, err
@@ -138,6 +150,7 @@ func NewForConfigOrDie(c *rest.Config) *Clientset {
 func New(c rest.Interface) *Clientset {
 	var cs Clientset
 	cs.experimentV1beta1 = experimentv1beta1.New(c)
+	cs.optimizerV1alpha1 = optimizerv1alpha1.New(c)
 	cs.suggestionV1beta1 = suggestionv1beta1.New(c)
 	cs.trialV1beta1 = trialv1beta1.New(c)
 

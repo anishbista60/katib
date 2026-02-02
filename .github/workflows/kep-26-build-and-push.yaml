@@ -1,0 +1,315 @@
+name: Build and Push Images for KEP-26
+
+on:
+  push:
+    branches:
+      - KEP-26
+
+jobs:
+  build-and-push:
+    name: Build and Push All Images
+    runs-on: ubuntu-22.04
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Remove unnecessary files to free up disk space
+      - name: Remove unnecessary files
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/local/share/powershell
+          sudo rm -rf /usr/share/swift
+          echo "Disk usage after cleanup:"
+          df -h
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set Up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: DockerHub Login
+        uses: docker/login-action@v3
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set image tag
+        id: image-tag
+        run: |
+          echo "tag=dev-anish" >> $GITHUB_OUTPUT
+          echo "Image tag: dev-anish"
+
+      # Core Images
+      - name: Build and Push katib-controller
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/katib-controller/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/katib-controller:latest
+            docker.io/anish60/katib-controller:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push katib-db-manager
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/db-manager/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/katib-db-manager:latest
+            docker.io/anish60/katib-db-manager:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push katib-ui
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/ui/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/katib-ui:latest
+            docker.io/anish60/katib-ui:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push file-metrics-collector
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/metricscollector/v1beta1/file-metricscollector/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/file-metrics-collector:latest
+            docker.io/anish60/file-metrics-collector:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push tfevent-metrics-collector
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/metricscollector/v1beta1/tfevent-metricscollector/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/tfevent-metrics-collector:latest
+            docker.io/anish60/tfevent-metrics-collector:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      # Suggestion Images
+      - name: Build and Push suggestion-hyperopt
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/hyperopt/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-hyperopt:latest
+            docker.io/anish60/suggestion-hyperopt:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-hyperband
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/hyperband/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-hyperband:latest
+            docker.io/anish60/suggestion-hyperband:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-skopt
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/skopt/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-skopt:latest
+            docker.io/anish60/suggestion-skopt:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-goptuna
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/goptuna/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-goptuna:latest
+            docker.io/anish60/suggestion-goptuna:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-optuna
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/optuna/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-optuna:latest
+            docker.io/anish60/suggestion-optuna:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-enas
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/nas/enas/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-enas:latest
+            docker.io/anish60/suggestion-enas:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-darts
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/nas/darts/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-darts:latest
+            docker.io/anish60/suggestion-darts:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push suggestion-pbt
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/suggestion/pbt/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/suggestion-pbt:latest
+            docker.io/anish60/suggestion-pbt:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      # Early Stopping Images
+      - name: Build and Push earlystopping-medianstop
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: cmd/earlystopping/medianstop/v1beta1/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/earlystopping-medianstop:latest
+            docker.io/anish60/earlystopping-medianstop:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      # Trial Images (CPU only for arm64)
+      - name: Build and Push simple-pbt
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: examples/v1beta1/trial-images/simple-pbt/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/simple-pbt:latest
+            docker.io/anish60/simple-pbt:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push darts-cnn-cifar10-cpu
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: examples/v1beta1/trial-images/darts-cnn-cifar10/Dockerfile.cpu
+          push: true
+          tags: |
+            docker.io/anish60/darts-cnn-cifar10-cpu:latest
+            docker.io/anish60/darts-cnn-cifar10-cpu:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push pytorch-mnist-cpu
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: examples/v1beta1/trial-images/pytorch-mnist/Dockerfile.cpu
+          push: true
+          tags: |
+            docker.io/anish60/pytorch-mnist-cpu:latest
+            docker.io/anish60/pytorch-mnist-cpu:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push tf-mnist-with-summaries
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: examples/v1beta1/trial-images/tf-mnist-with-summaries/Dockerfile
+          push: true
+          tags: |
+            docker.io/anish60/tf-mnist-with-summaries:latest
+            docker.io/anish60/tf-mnist-with-summaries:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Build and Push enas-cnn-cifar10-cpu
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: examples/v1beta1/trial-images/enas-cnn-cifar10/Dockerfile.cpu
+          push: true
+          tags: |
+            docker.io/anish60/enas-cnn-cifar10-cpu:latest
+            docker.io/anish60/enas-cnn-cifar10-cpu:${{ steps.image-tag.outputs.tag }}
+          platforms: linux/arm64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Summary
+        run: |
+          echo "## Build Complete! 🎉" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "All images have been built and pushed to **docker.io/anish60**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Images pushed:" >> $GITHUB_STEP_SUMMARY
+          echo "- Core: katib-controller, katib-db-manager, katib-ui, file-metrics-collector, tfevent-metrics-collector" >> $GITHUB_STEP_SUMMARY
+          echo "- Suggestions: hyperopt, hyperband, skopt, goptuna, optuna, enas, darts, pbt" >> $GITHUB_STEP_SUMMARY
+          echo "- Early Stopping: medianstop" >> $GITHUB_STEP_SUMMARY
+          echo "- Trial Images: simple-pbt, darts-cnn-cifar10-cpu, pytorch-mnist-cpu, tf-mnist-with-summaries, enas-cnn-cifar10-cpu" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Tags:** \`latest\` and \`${{ steps.image-tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**Platform:** linux/arm64" >> $GITHUB_STEP_SUMMARY
+

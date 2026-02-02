@@ -1,0 +1,4 @@
+API rule violation: list_type_missing,github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1,CategoricalParameter,Choices
+API rule violation: names_match,github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1,TrialConfig,MaxFailedTrials
+API rule violation: names_match,github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1,TrialConfig,NumTrials
+API rule violation: names_match,github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1,TrialConfig,ParallelTrials

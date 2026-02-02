@@ -22,6 +22,7 @@ import (
 	fmt "fmt"
 
 	v1beta1 "github.com/kubeflow/katib/pkg/apis/controller/experiments/v1beta1"
+	v1alpha1 "github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1"
 	suggestionsv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/suggestions/v1beta1"
 	trialsv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/trials/v1beta1"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
@@ -57,6 +58,10 @@ func (f *sharedInformerFactory) ForResource(resource schema.GroupVersionResource
 	// Group=experiment.kubeflow.org, Version=v1beta1
 	case v1beta1.SchemeGroupVersion.WithResource("experiments"):
 		return &genericInformer{resource: resource.GroupResource(), informer: f.Experiment().V1beta1().Experiments().Informer()}, nil
+
+		// Group=optimizer.kubeflow.org, Version=v1alpha1
+	case v1alpha1.SchemeGroupVersion.WithResource("optimizationjobs"):
+		return &genericInformer{resource: resource.GroupResource(), informer: f.Optimizer().V1alpha1().OptimizationJobs().Informer()}, nil
 
 		// Group=suggestion.kubeflow.org, Version=v1beta1
 	case suggestionsv1beta1.SchemeGroupVersion.WithResource("suggestions"):

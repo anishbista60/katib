@@ -4,5 +4,6 @@ kind: Kustomization
 
 resources:
   - experiment.yaml
+  - optimizationjob.yaml
   - suggestion.yaml
   - trial.yaml

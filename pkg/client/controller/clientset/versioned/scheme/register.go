@@ -20,6 +20,7 @@ package scheme
 
 import (
 	experimentv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/experiments/v1beta1"
+	optimizerv1alpha1 "github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1"
 	suggestionv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/suggestions/v1beta1"
 	trialv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/trials/v1beta1"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -34,6 +35,7 @@ var Codecs = serializer.NewCodecFactory(Scheme)
 var ParameterCodec = runtime.NewParameterCodec(Scheme)
 var localSchemeBuilder = runtime.SchemeBuilder{
 	experimentv1beta1.AddToScheme,
+	optimizerv1alpha1.AddToScheme,
 	suggestionv1beta1.AddToScheme,
 	trialv1beta1.AddToScheme,
 }

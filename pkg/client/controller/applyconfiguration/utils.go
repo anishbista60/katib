@@ -20,10 +20,12 @@ package applyconfiguration
 
 import (
 	v1beta1 "github.com/kubeflow/katib/pkg/apis/controller/experiments/v1beta1"
+	v1alpha1 "github.com/kubeflow/katib/pkg/apis/controller/optimizationjobs/v1alpha1"
 	suggestionsv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/suggestions/v1beta1"
 	trialsv1beta1 "github.com/kubeflow/katib/pkg/apis/controller/trials/v1beta1"
 	experimentsv1beta1 "github.com/kubeflow/katib/pkg/client/controller/applyconfiguration/experiments/v1beta1"
 	internal "github.com/kubeflow/katib/pkg/client/controller/applyconfiguration/internal"
+	optimizationjobsv1alpha1 "github.com/kubeflow/katib/pkg/client/controller/applyconfiguration/optimizationjobs/v1alpha1"
 	applyconfigurationsuggestionsv1beta1 "github.com/kubeflow/katib/pkg/client/controller/applyconfiguration/suggestions/v1beta1"
 	applyconfigurationtrialsv1beta1 "github.com/kubeflow/katib/pkg/client/controller/applyconfiguration/trials/v1beta1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -64,6 +66,36 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &experimentsv1beta1.TrialSourceApplyConfiguration{}
 	case v1beta1.SchemeGroupVersion.WithKind("TrialTemplate"):
 		return &experimentsv1beta1.TrialTemplateApplyConfiguration{}
+
+		// Group=optimizer.kubeflow.org, Version=v1alpha1
+	case v1alpha1.SchemeGroupVersion.WithKind("AlgorithmSetting"):
+		return &optimizationjobsv1alpha1.AlgorithmSettingApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("AlgorithmSpec"):
+		return &optimizationjobsv1alpha1.AlgorithmSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CategoricalParameter"):
+		return &optimizationjobsv1alpha1.CategoricalParameterApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("ContinuousParameter"):
+		return &optimizationjobsv1alpha1.ContinuousParameterApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("DiscreteParameter"):
+		return &optimizationjobsv1alpha1.DiscreteParameterApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("Objective"):
+		return &optimizationjobsv1alpha1.ObjectiveApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("OptimalTrial"):
+		return &optimizationjobsv1alpha1.OptimalTrialApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("OptimizationJob"):
+		return &optimizationjobsv1alpha1.OptimizationJobApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("OptimizationJobCondition"):
+		return &optimizationjobsv1alpha1.OptimizationJobConditionApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("OptimizationJobSpec"):
+		return &optimizationjobsv1alpha1.OptimizationJobSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("OptimizationJobStatus"):
+		return &optimizationjobsv1alpha1.OptimizationJobStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("SearchSpaceParameter"):
+		return &optimizationjobsv1alpha1.SearchSpaceParameterApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("TrialConfig"):
+		return &optimizationjobsv1alpha1.TrialConfigApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("TrialTemplate"):
+		return &optimizationjobsv1alpha1.TrialTemplateApplyConfiguration{}
 
 		// Group=suggestion.kubeflow.org, Version=v1beta1
 	case suggestionsv1beta1.SchemeGroupVersion.WithKind("Suggestion"):

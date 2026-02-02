@@ -5,7 +5,7 @@ HAS_SETUP_ENVTEST := $(shell command -v setup-envtest;)
 HAS_MOCKGEN := $(shell command -v mockgen;)
 
 COMMIT := v1beta1-$(shell git rev-parse --short=7 HEAD)
-KATIB_REGISTRY := ghcr.io/kubeflow/katib
+KATIB_REGISTRY := anish60
 CPU_ARCH ?= linux/amd64,linux/arm64
 CONTROLLER_GEN_VERSION ?= v0.18.0
 ENVTEST_K8S_VERSION ?= 1.34.0
@@ -92,16 +92,26 @@ controller-gen:
 
 # Run this if you update any existing controller APIs.
 # 1. Generate deepcopy, clientset, listers, informers for the APIs (hack/update-codegen.sh)
-# 2. Generate open-api for the APIs (hack/update-openapigen)
-# 3. Generate Python SDK for Katib (hack/gen-python-sdk/gen-sdk.sh)
-# 4. Generate gRPC manager APIs (pkg/apis/manager/v1beta1/build.sh and pkg/apis/manager/health/build.sh)
-# 5. Generate Go mock codes
+# 2. Generate open-api for the APIs (hack/update-openapigen.sh)
+# 3. Generate CRDs for the APIs (controller-gen, automatically via make generate)
+# 4. Generate Python SDK for Katib (hack/gen-python-sdk/gen-sdk.sh)
+# 5. Generate gRPC manager APIs (pkg/apis/manager/v1beta1/build.sh and pkg/apis/manager/health/build.sh)
+# 6. Generate Go mock codes
 generate: go-mod-download controller-gen
 ifndef HAS_MOCKGEN
 	go install go.uber.org/mock/mockgen@$(MOCKGEN_VERSION)
 	$(info "mockgen has been installed")
 endif
 	go generate ./pkg/... ./cmd/...
+	@echo "Generating deepcopy methods for optimizationjobs ..."
+	$(CONTROLLER_GEN) object paths=./pkg/apis/controller/optimizationjobs/v1alpha1/...
+	@echo "Generating CRDs for the APIs ..."
+	$(CONTROLLER_GEN) crd:maxDescLen=0,deprecatedV1beta1CompatibilityPreserveUnknownFields=true,allowDangerousTypes=true \
+		paths="./pkg/apis/controller/experiments/v1beta1/..." \
+		paths="./pkg/apis/controller/trials/v1beta1/..." \
+		paths="./pkg/apis/controller/suggestions/v1beta1/..." \
+		paths="./pkg/apis/controller/optimizationjobs/v1alpha1/..." \
+		output:crd:artifacts:config=manifests/v1beta1/components/crd
 	hack/gen-python-sdk/gen-sdk.sh
 	CONTAINER_RUNTIME=$(CONTAINER_RUNTIME) hack/python-api/gen-api.sh
 	hack/update-proto.sh
